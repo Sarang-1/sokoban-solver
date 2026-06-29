@@ -2,12 +2,14 @@
 
 This program will solve Sokoban puzzles using the `Puzzles.txt` file. Please use the following format:
 
+```python
 OOOOOOOO
 O  B SRO
 O B  OSO
 OSSB BBO
 OSSB   O
 OOOOOOOO
+```
     
 **Legend:** `O` = Obstacles | `R` = Robot | `B` = Box | `S` = Storage
 
