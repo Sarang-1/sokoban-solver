@@ -19,7 +19,7 @@ void Sokoban::ManhattanDistance(Stage& current)
 	{
 		if (sitr != listOfStorageLoc.end())
 		{
-			temp += abs(bitr->row - sitr->row - locationOfRobot.row) + abs(bitr->col - sitr->col - locationOfRobot.col);
+			temp += abs(bitr->row - sitr->row) + abs(bitr->col - sitr->col);
 			sitr++;
 		}
 		else
@@ -72,10 +72,12 @@ bool Sokoban::AStar(Stage& current, list<Stage>& closedList)
 	time(&begin);
 	std::list<Stage> openList;
 	std::list<Stage> succList;
+	std::unordered_set<Stage, StageHash> visited;
 	Stage temp(current);
 	int counter = 0;
 
 	closedList.push_back(current);
+	visited.insert(current);
 	GetRobot(current);
 
 	do
@@ -126,19 +128,21 @@ bool Sokoban::AStar(Stage& current, list<Stage>& closedList)
 			FindLeastF(openList, current);
 			//CopyStages(current, openList.front());
 			//openList.pop_front();
+			PutSBack(current);
 
-			while (CompareStages(current, closedList) && openList.size() != 0)
+			while (visited.find(current) != visited.end() && openList.size() != 0)
 			{
 				FindLeastF(openList, current);
-				//CopyStages(current, openList.front());
-				//openList.pop_front();
 				PutSBack(current);
-				//Display(current);
 			}
 
-			PutSBack(current);
-			closedList.push_back(current);
-			GetRobot(current);
+			// ADD: Prevent pushing a duplicate
+			if (visited.find(current) == visited.end())
+			{
+				closedList.push_back(current);
+				visited.insert(current); // ADD: Track the new state
+				GetRobot(current);
+			}
 		}
 		else
 		{

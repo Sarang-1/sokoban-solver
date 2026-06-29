@@ -123,26 +123,17 @@ void Sokoban::GetRobot(Stage& current)
 
 void Sokoban::GetBoxes(Stage& current)
 {
-	for (list<BoxLoc>::iterator itr = listOfBoxesLoc.begin(); itr != listOfBoxesLoc.end(); itr++)
-	{
-		if (current.matrix[itr->row][itr->col] != 'B')
-		{
-			for (int i = 0; i < current.GetRow(); i++)
-			{
-				for (int j = 0; j < current.GetCol(); j++)
-				{
-					for (list<BoxLoc>::iterator itr2 = listOfBoxesLoc.begin(); itr2 != listOfBoxesLoc.end(); itr2++)
-					{
-						if (current.matrix[i][j] == 'B' && i != itr2->row && j != itr2->col)
-						{
-							itr->row = i;
-							itr->col = j;
-						}
-					}
-				}
-			}
-		}
-	}
+    listOfBoxesLoc.clear(); // Wipe the old tracking locations clean
+    for (int i = 0; i < current.GetRow(); i++)
+    {
+        for (int j = 0; j < current.GetCol(); j++)
+        {
+            if (current.matrix[i][j] == 'B')
+            {
+                listOfBoxesLoc.push_back(BoxLoc(i, j));
+            }
+        }
+    }
 }
 
 bool Sokoban::GetDimensionMatrix(std::ifstream& inFile, Stage& current)
@@ -169,7 +160,7 @@ bool Sokoban::Initialize(Stage& current)
 {
 	std::ifstream inFile;
 	int r = 0 , c = 0;
-	inFile.open("Puzzles.txt", std::ifstream::in);
+	inFile.open("D:\\SokobanSolver\\Puzzles.txt", std::ifstream::in);
 
 	if (!inFile)
 	{
@@ -373,6 +364,7 @@ bool Sokoban::Control()
 		cout << "1. Solve puzzle using Breadth First Search" << endl;
 		cout << "2. Sovle puzzle using Depth First Search" << endl;
 		cout << "3. Sovle puzzle using A* Search" << endl;
+		cout << "4. Sovle puzzle using IDA* Search" << endl;
 		cout << "0. Quit" << endl;
 		std::cin >> user;
 		
@@ -389,7 +381,7 @@ bool Sokoban::Control()
 				cout << "\nUsing Puzzles.txt file\n" << endl;
 				Initialize(new1);
 			}
-			
+			std::cout << "Successfully finished reading Puzzles.txt!" << std::endl;
 			BFS(new1, closedList);
 		}
 		else if (user == 2)
@@ -405,6 +397,7 @@ bool Sokoban::Control()
 				cout << "\nUsing Puzzles.txt file\n" << endl;
 				Initialize(new1);
 			}
+			std::cout << "Successfully finished reading Puzzles.txt!" << std::endl;
 			DFS(new1, closedList);
 		}
 		else if (user == 3)
@@ -420,14 +413,31 @@ bool Sokoban::Control()
 				cout << "\nUsing Puzzles.txt file\n" << endl;
 				Initialize(new1);
 			}
+			std::cout << "Successfully finished reading Puzzles.txt!" << std::endl;
 			AStar(new1, closedList);
+		}
+		else if (user == 4)
+		{
+			cout << "Would you like to load your own txt file? [Y/N]: ";
+			std::cin >> userC;
+			if (userC == 'Y' || userC == 'y')
+			{
+				LoadFile(new1);
+			}
+			else
+			{
+				cout << "\nUsing Puzzles.txt file\n" << endl;
+				Initialize(new1);
+			}
+			std::cout << "Successfully finished reading Puzzles.txt!" << std::endl;
+			IDAStar(new1, closedList);
 		}
 		else if (user == 0)
 		{
 			cout << "Solver will now quit.." << endl;
 			return true;
 		}
-	} while (user >= 0 && user < 4);
+	} while (user >= 0 && user <= 4);
 	
 	
 	//Initialize(new1);

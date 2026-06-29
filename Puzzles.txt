@@ -1,7 +1,6 @@
 OOOOOOOO
-O   OR O
-O    B O
-O   O  O
-OOOOOBSO
-    O SO
-    OOOO
+O  B SRO
+O B  OSO
+OSSB BBO
+OSSB   O
+OOOOOOOO

@@ -83,7 +83,7 @@ Sokoban::Stage Sokoban::MoveUp(Stage& current)
 			}
 		}
 	}
-
+	temp.SetIsDead(true);
 	return temp;
 }
 
@@ -138,7 +138,7 @@ Sokoban::Stage Sokoban::MoveDown(Stage& current)
 			}
 		}
 	}
-
+	temp.SetIsDead(true);
 	return temp;
 }
 
@@ -193,7 +193,7 @@ Sokoban::Stage Sokoban::MoveRight(Stage& current)
 			}
 		}
 	}
-
+	temp.SetIsDead(true);
 	return temp;
 }
 
@@ -248,6 +248,6 @@ Sokoban::Stage Sokoban::MoveLeft(Stage& current)
 			}
 		}
 	}
-
+	temp.SetIsDead(true);
 	return temp;
 }

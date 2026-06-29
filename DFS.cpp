@@ -4,13 +4,18 @@ bool Sokoban::DFS(Stage& current, list<Stage>& closedList)
 {
 	time(&begin);
 	std::stack<Stage> stackStages;
+	std::unordered_set<Stage, StageHash> visited;
 	int counter = 0;
 
 	closedList.push_back(current);
+	visited.insert(current);
 	GetRobot(current);
 
+	int iterations = 0;
 	do
 	{
+		iterations++;
+		// cout << iterations << endl;
 		if (!MoveRight(current).isDead)
 		{
 			stackStages.push(MoveRight(current));
@@ -37,18 +42,22 @@ bool Sokoban::DFS(Stage& current, list<Stage>& closedList)
 		{
 			CopyStages(current, stackStages.top());
 			stackStages.pop();
+			PutSBack(current);
 
-			while (CompareStages(current, closedList) && stackStages.size() != 0)
+			while (visited.find(current) != visited.end() && stackStages.size() != 0)
 			{
 				CopyStages(current, stackStages.top());
 				stackStages.pop();
 				PutSBack(current);
-				//Display(current);
 			}
 
-			PutSBack(current);
-			closedList.push_back(current);
-			GetRobot(current);
+			// ADD: Prevent pushing a duplicate
+			if (visited.find(current) == visited.end())
+			{
+				closedList.push_back(current);
+				visited.insert(current); // ADD: Track the new state
+				GetRobot(current);
+			}
 		}
 		else
 		{

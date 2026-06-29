@@ -8,6 +8,7 @@
 #include <stack>
 #include <ctime>
 #include <stdlib.h>
+#include <unordered_set>
 
 using std::cout;
 using std::endl;
@@ -29,6 +30,16 @@ class Sokoban
 				Stage(const Stage& obj);
 				~Stage();
 
+			bool operator==(const Stage& other) const {
+				if (this->row != other.row || this->col != other.col) return false;
+				for (int i = 0; i < this->row; i++) {
+					for (int j = 0; j < this->col; j++) {
+						if (this->matrix[i][j] != other.matrix[i][j]) return false;
+					}
+				}
+				return true;
+			}
+
 			void SetRow(int r) { this->row = r; }
 			const int GetRow() { return this->row; }
 			void SetCol(int c) { this->col = c; }
@@ -41,6 +52,19 @@ class Sokoban
 			const int GetF() { return this->f; }
 			void SetIsDead(bool d) { this->isDead = d; }
 			const bool GetIsDead() { return this->isDead; }
+		};
+
+		struct StageHash {
+			std::size_t operator()(const Stage& s) const {
+				std::size_t hash = 0;
+				for (int i = 0; i < s.row; i++) {
+					for (int j = 0; j < s.col; j++) {
+						// A standard bitwise hash-combining algorithm (similar to Boost's hash_combine)
+						hash ^= std::hash<char>()(s.matrix[i][j]) + 0x9e3779b9 + (hash << 6) + (hash >> 2);
+					}
+				}
+				return hash;
+			}
 		};
 		struct StorageLoc
 		{
@@ -99,6 +123,8 @@ class Sokoban
 		bool BFS(Stage&, list<Stage>&);
 		bool DFS(Stage&, list<Stage>&);
 		bool AStar(Stage&, list<Stage>&);
+		bool IDAStar(Stage& current, list<Stage>& closedList);
+		int SearchIDA(Stage& current, int g, int bound, list<Stage>& path, std::unordered_set<Stage, StageHash>& visited);
 
 		bool CheckIfEnd(Stage&);
 		bool Control();

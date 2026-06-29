@@ -4,9 +4,11 @@ bool Sokoban::BFS(Stage& current, list<Stage>& closedList)
 {
 	time(&begin);
 	std::queue<Stage> queueStages;
+	std::unordered_set<Stage, StageHash> visited;
 	int counter = 0;
 
 	closedList.push_back(current);
+	visited.insert(current);
 	GetRobot(current);
 
 	do
@@ -37,17 +39,22 @@ bool Sokoban::BFS(Stage& current, list<Stage>& closedList)
 		{
 			CopyStages(current, queueStages.front());
 			queueStages.pop();
+			PutSBack(current);
 
-			while (CompareStages(current, closedList) && queueStages.size() != 0)
+			while (visited.find(current) != visited.end() && queueStages.size() != 0)
 			{
 				CopyStages(current, queueStages.front());
 				queueStages.pop();
 				PutSBack(current);
 			}
 			
-			PutSBack(current);
-			closedList.push_back(current);
-			GetRobot(current);
+			// ADD: Prevent pushing a duplicate if the queue empties out on an already visited node
+			if (visited.find(current) == visited.end()) 
+			{
+				closedList.push_back(current);
+				visited.insert(current); // ADD: Track the new state
+				GetRobot(current);
+			}
 		}
 		else
 		{
